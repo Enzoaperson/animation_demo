@@ -10,10 +10,10 @@
 
 //Graphics Junk
 #define PIXEL_SPACES "  "
-#define CENTERING_SPACES_1 "              "
-const char *sprite0_path = "0.data";
-const char *sprite1_path = "1.data";
-const char sprite_width = 30;
+#define CENTERING_SPACES_1 "              " 
+char *sprite0_path = "0.data";
+char *sprite1_path = "1.data";
+char sprite_width = 1;
 
 void draw(unsigned char *graphic, int length_of_file){
 	for(int i=0; i < length_of_file; i+=3){
@@ -25,7 +25,25 @@ void draw(unsigned char *graphic, int length_of_file){
 	return;
 }
 
-int main(){
+int main(int argc, char *argv[]){
+	//Check arguments for alternate frames
+	if (argc > 2){
+		for(int i = 0; i < argc; i++){
+			if(argv[i][0] == '-'){
+				switch (argv[i][1]){
+					case '1': 
+						  sprite0_path = argv[i+1];
+						  i++;
+						  break;
+					case '2': 
+						  sprite1_path = argv[i+1];
+						  i++;
+						  break;
+				}
+			}
+		}
+	}
+
 	//Reading ani frames
 	FILE * sprite0_file;
 	FILE * sprite1_file;
@@ -37,7 +55,34 @@ int main(){
 	}
 	printf("Graphic Opened! :)\n");
 
-	//Setting up Ncurses
+	//Getting length of ani frame files
+	fseek(sprite0_file, 0, SEEK_END);
+	fseek(sprite1_file, 0, SEEK_END);
+	int length_of_file = ftell(sprite0_file);
+	if (length_of_file != ftell(sprite1_file)){
+		printf("Error! Sprite sizes aren't matching!\n");
+		fclose(sprite0_file);
+		fclose(sprite1_file);
+		return 1;
+	}
+	fseek(sprite0_file, 0, SEEK_SET);
+	fseek(sprite1_file, 0, SEEK_SET);
+
+	//Reading Width
+	sprite_width = fgetc(sprite0_file);
+	if(sprite_width != fgetc(sprite1_file)){
+		printf("Error! Sprite width Mismatch!\n");
+		fclose(sprite0_file);
+		fclose(sprite1_file);
+		return 1;
+	}
+	//Reading ani frames into heap
+	unsigned char *sprite0 = (char *)malloc(length_of_file);
+	fread(sprite0, 1, length_of_file, sprite0_file);
+	unsigned char *sprite1 = (char *)malloc(length_of_file);
+	fread(sprite1, 1, length_of_file, sprite1_file);
+
+	//Setting up an Ncurses Window
 	initscr();
 	raw();
 	nodelay(stdscr, TRUE);
@@ -45,19 +90,8 @@ int main(){
 	noecho();
 	keypad(stdscr, TRUE);
 
-	//Getting length of ani frame files
-	fseek(sprite0_file, 0, SEEK_END);
-	int length_of_file = ftell(sprite0_file);
-	fseek(sprite0_file, 0, SEEK_SET);
-
-	//Reading ani frames into heap
-	unsigned char *sprite0 = (char *)malloc(length_of_file);
-	fread(sprite0, 1, length_of_file, sprite0_file);
-	unsigned char *sprite1 = (char *)malloc(length_of_file);
-	fread(sprite1, 1, length_of_file, sprite1_file);
-
 	printf(HOME);
-	printf("%sAnimation Demo by Enzo A Person", CENTERING_SPACES_1);
+	printf("%sAnimation Demo by Enzo A Person - %d", CENTERING_SPACES_1, sprite_width);
 
 	//Doing stuff withit
 	float time = 0.0;
