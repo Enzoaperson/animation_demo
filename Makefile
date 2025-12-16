@@ -7,4 +7,6 @@ main: ./src/main.c
 	mkdir -p ./build
 	$(CC) ./src/main.c -o ./build/$(OUT) $(LIBS)
 	cp ./src/*.data ./build/
+love:
+	@echo not war
 

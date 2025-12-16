@@ -9,15 +9,15 @@
 #define ANSI_RESET "\e[0m"
 
 //Graphics Junk
-#define SPRITE_WIDTH 30
 #define PIXEL_SPACES "  "
 #define CENTERING_SPACES_1 "              "
 const char *sprite0_path = "0.data";
 const char *sprite1_path = "1.data";
+const char sprite_width = 30;
 
 void draw(unsigned char *graphic, int length_of_file){
 	for(int i=0; i < length_of_file; i+=3){
-		if ((i % (SPRITE_WIDTH*3)) == 0){
+		if ((i % (sprite_width*3)) == 0){
 			printf(NEW_LINE);
 		}
 		printf("\e[7m\e[38;2;%d;%d;%dm%s", graphic[i], graphic[i+1], graphic[i+2], PIXEL_SPACES);
