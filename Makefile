@@ -4,7 +4,7 @@ LIBS=-lncurses
 OUT=ani_demo
 
 main: ./src/main.c
-	mkdir ./build
+	mkdir -p ./build
 	$(CC) ./src/main.c -o ./build/$(OUT) $(LIBS)
 	cp ./src/*.data ./build/
 
